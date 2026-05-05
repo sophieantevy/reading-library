@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Reading Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface2: #f5f0e8;
+      --border: #e8e0d0;
+      --accent: #8b3a52;
+      --accent-light: #f2e8ec;
+      --accent2: #4a6741;
+      --text: #2c2416;
+      --text-muted: #8a7a6a;
+      --tag-romance: #f2e8ec;
+      --tag-romance-text: #8b3a52;
+      --tag-fantasy: #e8f0f2;
+      --tag-fantasy-text: #2a6278;
+      --tag-thriller: #f0ede8;
+      --tag-thriller-text: #6b4c2a;
+      --shadow: 0 2px 12px rgba(44,36,22,0.08);
+      --shadow-hover: 0 8px 32px rgba(44,36,22,0.14);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .header-left p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* TOOLBAR */
+    .toolbar {
+      padding: 20px 40px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 360px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    input[type="text"], select, textarea {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+    }
+
+    select {
+      padding: 9px 32px 9px 12px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a7a6a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #7a3047; transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+    .sort-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    /* GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      padding: 0 40px 60px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-spine {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .card-author {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: capitalize;
+    }
+
+    .tag-romance { background: var(--tag-romance); color: var(--tag-romance-text); }
+    .tag-fantasy { background: var(--tag-fantasy); color: var(--tag-fantasy-text); }
+    .tag-thriller { background: #f0ede8; color: #6b4c2a; }
+    .tag-mystery { background: #ece8f0; color: #4c2a6b; }
+    .tag-literary { background: #e8f0ec; color: #2a6b4c; }
+    .tag-new-adult { background: #fceee3; color: #7a3e1a; }
+
+    .stars {
+      display: flex;
+      gap: 3px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .star {
+      font-size: 1rem;
+      cursor: pointer;
+      color: #d4c5a9;
+      transition: color 0.1s, transform 0.1s;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .star.filled { color: #c8913a; }
+    .star:hover { transform: scale(1.15); }
+
+    .card-notes {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.5;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .card-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .card:hover .card-actions { opacity: 1; }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      font-size: 0.8rem;
+    }
+
+    .icon-btn:hover { background: var(--surface2); color: var(--text); }
+    .icon-btn.delete:hover { background: #fce8ec; color: #c0394e; }
+
+    /* EMPTY STATE */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--text); }
+    .empty p { font-size: 0.875rem; margin-top: 6px; }
+
+    /* MODAL */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44,36,22,0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(44,36,22,0.2);
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-star-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .modal-star {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #d4c5a9;
+      transition: color 0.1s, transform 0.1s;
+      user-select: none;
+    }
+
+    .modal-star.filled { color: #c8913a; }
+    .modal-star:hover { transform: scale(1.2); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 20px; flex-direction: column; align-items: flex-start; }
+      .toolbar { padding: 16px 20px; }
+      .grid { padding: 0 20px 40px; grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>My Reading Library</h1>
+    <p>Every book you've loved, in one place</p>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Books Read</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-rated">0</div>
+      <div class="stat-label">Rated</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-avg">—</div>
+      <div class="stat-label">Avg Rating</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+    </svg>
+    <input type="text" id="search" placeholder="Search by title or author…" />
+  </div>
+  <select id="filter-genre">
+    <option value="">All genres</option>
+    <option value="romance">Romance</option>
+    <option value="fantasy">Fantasy</option>
+    <option value="thriller">Thriller</option>
+    <option value="mystery">Mystery</option>
+    <option value="new-adult">New Adult</option>
+    <option value="literary">Literary</option>
+  </select>
+  <select id="sort-by">
+    <option value="added">Recently added</option>
+    <option value="title">Title A–Z</option>
+    <option value="author">Author A–Z</option>
+    <option value="rating">Highest rated</option>
+  </select>
+  <button class="btn btn-primary" onclick="openModal()">+ Add Book</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2 id="modal-title">Add a Book</h2>
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" id="f-title" placeholder="Book title" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" id="f-author" placeholder="Author name" />
+      </div>
+      <div class="form-group">
+        <label>Year read</label>
+        <input type="text" id="f-year" placeholder="e.g. 2024" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Genre</label>
+        <select id="f-genre">
+          <option value="">—</option>
+          <option value="romance">Romance</option>
+          <option value="fantasy">Fantasy</option>
+          <option value="thriller">Thriller</option>
+          <option value="mystery">Mystery</option>
+          <option value="new-adult">New Adult</option>
+          <option value="literary">Literary</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Extra tag</label>
+        <input type="text" id="f-tag2" placeholder="e.g. series, dark romance" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Your Rating</label>
+      <div class="modal-star-row" id="modal-stars">
+        <span class="modal-star" data-v="1">★</span>
+        <span class="modal-star" data-v="2">★</span>
+        <span class="modal-star" data-v="3">★</span>
+        <span class="modal-star" data-v="4">★</span>
+        <span class="modal-star" data-v="5">★</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes / thoughts</label>
+      <textarea id="f-notes" placeholder="What did you think? Favourite quote? Anything goes…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBook()">Save Book</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SEED = [
+  { id: 1, title: "The Seven Husbands of Evelyn Hugo", author: "Taylor Jenkins Reid", genre: "literary", tag2: "historical fiction", rating: 0, notes: "", year: "" },
+  { id: 2, title: "Bridesmaid for Hire", author: "Meghan Quinn", genre: "romance", tag2: "contemporary", rating: 0, notes: "", year: "" },
+  { id: 3, title: "Twisted Love", author: "Ana Huang", genre: "romance", tag2: "dark romance", rating: 0, notes: "", year: "" },
+  { id: 4, title: "A Court of Thorns and Roses", author: "Sarah J. Maas", genre: "fantasy", tag2: "series", rating: 0, notes: "", year: "" },
+  { id: 5, title: "Twisted Games", author: "Ana Huang", genre: "romance", tag2: "dark romance", rating: 0, notes: "", year: "" },
+  { id: 6, title: "Twisted Hate", author: "Ana Huang", genre: "romance", tag2: "dark romance", rating: 0, notes: "", year: "" },
+  { id: 7, title: "Never Lie", author: "Freida McFadden", genre: "thriller", tag2: "mystery", rating: 0, notes: "Finished in one day — absolute page-turner.", year: "" },
+  { id: 8, title: "The Housemaid", author: "Freida McFadden", genre: "thriller", tag2: "domestic thriller", rating: 0, notes: "", year: "" },
+  { id: 9, title: "Twisted Lies", author: "Ana Huang", genre: "romance", tag2: "dark romance", rating: 0, notes: "", year: "" },
+  { id: 10, title: "Turning the Tide: One Deadly Summer", author: "", genre: "thriller", tag2: "", rating: 0, notes: "", year: "" },
+  { id: 11, title: "A Court of Mist and Fury", author: "Sarah J. Maas", genre: "fantasy", tag2: "series", rating: 0, notes: "", year: "" },
+  { id: 12, title: "A Good Girl's Guide to Murder", author: "Holly Jackson", genre: "mystery", tag2: "YA", rating: 0, notes: "", year: "" },
+];
+
+const SPINE_COLORS = [
+  "#8b3a52","#4a6741","#2a6278","#7a4a2a","#4a4a8b","#6b3a7a","#3a7a6b","#8b6a2a",
+];
+
+function load() {
+  const raw = localStorage.getItem("reading-library");
+  if (!raw) {
+    const seeded = SEED.map(b => ({ ...b, addedAt: Date.now() }));
+    save(seeded);
+    return seeded;
+  }
+  return JSON.parse(raw);
+}
+
+function save(books) {
+  localStorage.setItem("reading-library", JSON.stringify(books));
+}
+
+let books = load();
+let editingId = null;
+let modalRating = 0;
+
+function spineColor(id) {
+  return SPINE_COLORS[(id - 1) % SPINE_COLORS.length];
+}
+
+function renderStars(bookId, rating) {
+  return [1,2,3,4,5].map(v =>
+    `<span class="star ${v <= rating ? 'filled' : ''}" onclick="setRating(${bookId},${v})" title="${v} star${v>1?'s':''}">★</span>`
+  ).join('');
+}
+
+function renderTag(genre, tag2) {
+  const tags = [];
+  if (genre) tags.push(`<span class="tag tag-${genre}">${genre.replace('-', ' ')}</span>`);
+  if (tag2) tags.push(`<span class="tag tag-${genre||'literary'}">${tag2}</span>`);
+  return tags.join('');
+}
+
+function renderCard(b) {
+  return `
+    <div class="card" id="card-${b.id}">
+      <div class="card-spine" style="background:${spineColor(b.id)}"></div>
+      <div class="card-title">${esc(b.title)}</div>
+      ${b.author ? `<div class="card-author">${esc(b.author)}</div>` : ''}
+      <div class="tags">${renderTag(b.genre, b.tag2)}</div>
+      <div class="stars">${renderStars(b.id, b.rating)}</div>
+      ${b.notes ? `<div class="card-notes">${esc(b.notes)}</div>` : ''}
+      <div class="card-footer">
+        <div class="card-date">${b.year ? 'Read ' + b.year : ''}</div>
+        <div class="card-actions">
+          <button class="icon-btn" onclick="editBook(${b.id})" title="Edit">✏️</button>
+          <button class="icon-btn delete" onclick="deleteBook(${b.id})" title="Delete">🗑</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const genre = document.getElementById('filter-genre').value;
+  const sort = document.getElementById('sort-by').value;
+
+  let result = books.filter(b => {
+    const matchQ = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    const matchG = !genre || b.genre === genre;
+    return matchQ && matchG;
+  });
+
+  if (sort === 'title') result.sort((a,b) => a.title.localeCompare(b.title));
+  else if (sort === 'author') result.sort((a,b) => (a.author||'').localeCompare(b.author||''));
+  else if (sort === 'rating') result.sort((a,b) => b.rating - a.rating);
+  else result.sort((a,b) => (b.addedAt||0) - (a.addedAt||0));
+
+  return result;
+}
+
+function render() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('grid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">📚</div><h3>No books found</h3><p>Try a different search or add a new book.</p></div>`;
+  } else {
+    grid.innerHTML = filtered.map(renderCard).join('');
+  }
+
+  // Stats
+  document.getElementById('stat-total').textContent = books.length;
+  const rated = books.filter(b => b.rating > 0);
+  document.getElementById('stat-rated').textContent = rated.length;
+  if (rated.length) {
+    const avg = rated.reduce((s,b) => s + b.rating, 0) / rated.length;
+    document.getElementById('stat-avg').textContent = avg.toFixed(1);
+  } else {
+    document.getElementById('stat-avg').textContent = '—';
+  }
+}
+
+function setRating(id, val) {
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.rating = b.rating === val ? 0 : val;
+  save(books);
+  render();
+}
+
+function deleteBook(id) {
+  if (!confirm('Remove this book from your library?')) return;
+  books = books.filter(b => b.id !== id);
+  save(books);
+  render();
+}
+
+// MODAL
+function openModal(id = null) {
+  editingId = id;
+  modalRating = 0;
+  const b = id ? books.find(x => x.id === id) : null;
+
+  document.getElementById('modal-title').textContent = id ? 'Edit Book' : 'Add a Book';
+  document.getElementById('f-title').value = b ? b.title : '';
+  document.getElementById('f-author').value = b ? b.author : '';
+  document.getElementById('f-year').value = b ? b.year : '';
+  document.getElementById('f-genre').value = b ? b.genre : '';
+  document.getElementById('f-tag2').value = b ? b.tag2 : '';
+  document.getElementById('f-notes').value = b ? b.notes : '';
+  if (b) { modalRating = b.rating; }
+  updateModalStars();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('f-title').focus();
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function editBook(id) { openModal(id); }
+
+function updateModalStars() {
+  document.querySelectorAll('.modal-star').forEach(s => {
+    s.classList.toggle('filled', +s.dataset.v <= modalRating);
+  });
+}
+
+document.getElementById('modal-stars').addEventListener('click', e => {
+  if (!e.target.dataset.v) return;
+  const v = +e.target.dataset.v;
+  modalRating = modalRating === v ? 0 : v;
+  updateModalStars();
+});
+
+function saveBook() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); return; }
+
+  const data = {
+    title,
+    author: document.getElementById('f-author').value.trim(),
+    year: document.getElementById('f-year').value.trim(),
+    genre: document.getElementById('f-genre').value,
+    tag2: document.getElementById('f-tag2').value.trim(),
+    rating: modalRating,
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+
+  if (editingId) {
+    const idx = books.findIndex(b => b.id === editingId);
+    books[idx] = { ...books[idx], ...data };
+  } else {
+    const newId = books.length ? Math.max(...books.map(b => b.id)) + 1 : 1;
+    books.unshift({ id: newId, addedAt: Date.now(), ...data });
+  }
+
+  save(books);
+  closeModal();
+  render();
+}
+
+function esc(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('filter-genre').addEventListener('change', render);
+document.getElementById('sort-by').addEventListener('change', render);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
